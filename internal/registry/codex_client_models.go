@@ -89,6 +89,18 @@ func loadCodexClientModelsFromBytes(data []byte, source string) (bool, error) {
 	if err != nil {
 		return false, fmt.Errorf("%s: %w", source, err)
 	}
+	if _, upstreamHasAstra63 := thinkingLevelsMap[codexAstra63ID]; !upstreamHasAstra63 {
+		if levels, hasAstra62 := thinkingLevelsMap[codexAstra62ID]; hasAstra62 {
+			data, err = appendCodexAstra63ClientTemplate(data)
+			if err != nil {
+				return false, fmt.Errorf("%s: add Astra 6.3 client template: %w", source, err)
+			}
+			thinkingLevelsMap[codexAstra63ID] = levels
+			if responsesLiteMap[codexAstra62ID] {
+				responsesLiteMap[codexAstra63ID] = true
+			}
+		}
+	}
 
 	cloned := append([]byte(nil), data...)
 	codexClientCatalogStore.mu.Lock()
