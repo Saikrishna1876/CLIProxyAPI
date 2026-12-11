@@ -2,6 +2,7 @@ package registry
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/MoeForge/moego/ojson"
 )
@@ -36,7 +37,8 @@ func withCodexTeamAstra63(models []*ModelInfo) []*ModelInfo {
 func appendCodexAstra63ClientTemplate(data []byte) ([]byte, error) {
 	catalog := ojson.NewDoc(data)
 	for _, entry := range catalog.Get("models").Array() {
-		if entry.Get("slug").String() != codexAstra62ID {
+		slug := strings.ToLower(strings.TrimSpace(entry.Get("slug").String()))
+		if slug != codexAstra62ID {
 			continue
 		}
 		model := ojson.NewDocString(entry.Raw)

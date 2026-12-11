@@ -27,7 +27,7 @@ func TestCodexAstra63ClientTemplateSurvivesRefresh(t *testing.T) {
 			t.Fatal(err)
 		}
 	})
-	previous := testCodexClientModel(codexAstra62ID, 3)
+	previous := testCodexClientModel(" GPT-6.2-ASTRA ", 3)
 	previous["use_responses_lite"] = true
 	source := testCodexClientCatalog(t, previous)
 	if _, err := loadCodexClientModelsFromBytes(source, "test"); err != nil {
