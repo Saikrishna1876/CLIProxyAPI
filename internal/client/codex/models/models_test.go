@@ -318,6 +318,9 @@ func TestAstraPersistentPicker(t *testing.T) {
 		want           int
 	}{
 		{"gpt-6.3-astra", "0.177.1", 1},
+		{"gpt-6.3-astra", "0.151.0", 1},
+		{"gpt-6.3-astra", "0.150.0", 0},
+		{"gpt-6.3-astra", "0.144.0", 0},
 		{"gpt-6.3-astra", "0.137.0", 0},
 		{"gpt-6.2-astra", "0.177.1", 0},
 	} {

@@ -907,6 +907,12 @@ func sanitizeCodexClientReasoningMetadata(entry map[string]any, clientVersion st
 
 func normalizeCodexClientReasoningLevel(rawLevel string, clientVersion string) string {
 	level := strings.ToLower(strings.TrimSpace(rawLevel))
+	// Codex first translated Persistent to the wire effort "disabled" in 0.151.0.
+	if level == "persistent" {
+		if cmp, ok := compareDottedVersions(clientVersion, "0.151.0"); ok && cmp < 0 {
+			return ""
+		}
+	}
 	if !supportsExtendedReasoningLevels(clientVersion) {
 		if _, ok := codexClientLegacyAllowedReasoningLevels[level]; !ok {
 			return ""
