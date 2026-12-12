@@ -26,7 +26,7 @@ func TestAstraPersistentAfterCatalogRefresh(t *testing.T) {
 	models := WithCodexBuiltins([]*ModelInfo{upstream})
 	models = WithCodexBuiltins(models)
 	got := findStaticModel(models, codexAstra63ID)
-	if got == nil || !slices.Equal(got.Thinking.Levels, []string{"low", "max", "persistent"}) {
+	if got == nil || !slices.Equal(got.Thinking.Levels, []string{"low", "max", "disabled"}) {
 		t.Fatalf("unexpected refreshed Astra 6.3 definition: %+v", got)
 	}
 	if !slices.Equal(upstream.Thinking.Levels, []string{"low", "max"}) {
@@ -56,6 +56,14 @@ func TestCodexAstra63ClientTemplateSurvivesRefresh(t *testing.T) {
 	}
 	if changed, err := loadCodexClientModelsFromBytes(source, "test"); err != nil || changed || GetCodexClientModelsRevision() != revision {
 		t.Fatalf("unchanged refresh: changed = %t, err = %v", changed, err)
+	}
+
+	previous["supported_reasoning_levels"] = []map[string]any{{"effort": "medium"}, {"effort": " persistent "}}
+	if _, err := loadCodexClientModelsFromBytes(testCodexClientCatalog(t, previous), "test"); err != nil {
+		t.Fatal(err)
+	}
+	if levels := CodexClientModelThinkingLevels(codexAstra63ID); !slices.Equal(levels, []string{"medium", "persistent"}) {
+		t.Fatalf("duplicate persistent effort: %v", levels)
 	}
 
 	upstream := testCodexClientCatalog(t, previous, testCodexClientModel(codexAstra63ID, 1))

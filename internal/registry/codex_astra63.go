@@ -33,25 +33,32 @@ func withCodexTeamAstra63(models []*ModelInfo) []*ModelInfo {
 	return append(models, model)
 }
 
-// The subscription catalog can list Astra 6.3 before it lists persistent effort.
+// Codex 0.177.1 implements Persistent with client instructions and sends
+// "disabled" on the wire. The subscription catalog omits this effort.
 // Replace only the matching entry, since static lookups share the source models.
 func addAstraPersistentEffort(models []*ModelInfo) {
 	for i, model := range models {
 		if model.ID != codexAstra63ID || model.ExplicitThinking || model.Thinking == nil || len(model.Thinking.Levels) == 0 {
 			continue
 		}
-		if !slices.Contains(model.Thinking.Levels, "persistent") {
+		if !hasAstraEffort(model.Thinking.Levels, "disabled") {
 			updated := cloneModelInfo(model)
-			updated.Thinking.Levels = append(updated.Thinking.Levels, "persistent")
+			updated.Thinking.Levels = append(updated.Thinking.Levels, "disabled")
 			models[i] = updated
 		}
 		return
 	}
 }
 
+func hasAstraEffort(levels []string, effort string) bool {
+	return slices.ContainsFunc(levels, func(level string) bool {
+		return strings.EqualFold(strings.TrimSpace(level), effort)
+	})
+}
+
 // appendCodexAstra63ClientTemplate copies the compatible Astra client settings.
 // Callers verify that the old template exists and the new one is missing.
-func appendCodexAstra63ClientTemplate(data []byte) ([]byte, error) {
+func appendCodexAstra63ClientTemplate(data []byte, levels []string) ([]byte, error) {
 	catalog := ojson.NewDoc(data)
 	for _, entry := range catalog.Get("models").Array() {
 		slug := strings.ToLower(strings.TrimSpace(entry.Get("slug").String()))
@@ -68,7 +75,7 @@ func appendCodexAstra63ClientTemplate(data []byte) ([]byte, error) {
 		if err := model.Set("priority", 2); err != nil {
 			return nil, err
 		}
-		if !entry.Get(`supported_reasoning_levels.#(effort=="persistent")`).Exists() {
+		if !hasAstraEffort(levels, "persistent") {
 			if err := model.Set("supported_reasoning_levels.-1", map[string]string{
 				"effort":      "persistent",
 				"description": "Keep working on long-running tasks",

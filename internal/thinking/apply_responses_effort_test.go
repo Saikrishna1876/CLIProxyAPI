@@ -21,14 +21,16 @@ func TestAstraPersistentEffort(t *testing.T) {
 	if info == nil {
 		t.Fatal("missing Astra 6.3 Team model")
 	}
-	for _, tc := range []struct{ model, body, want string }{
-		{id, `{"reasoning":{"effort":"persistent"}}`, `{"reasoning":{"effort":"persistent"}}`},
-		{id + "(persistent)", `{"reasoning":{"effort":"low"}}`, `{"reasoning":{"effort":"persistent"}}`},
-	} {
-		got, err := thinking.ApplyThinkingWithModelInfo([]byte(tc.body), nil, tc.model, "openai-response", "codex", "codex", info)
-		if err != nil || string(got) != tc.want {
-			t.Errorf("%s: got %s, err %v, want %s", tc.model, got, err, tc.want)
+	const body = `{"reasoning":{"effort":"disabled","context":"all_turns"},"input":[{"role":"developer","content":"<persistent_mode>test</persistent_mode>"},{"role":"user","content":"hi"}]}`
+	for _, updates := range []bool{true, false} {
+		info.SupportConfigurationUpdate = updates
+		got, err := thinking.ApplyThinkingWithModelInfo([]byte(body), nil, id, "openai-response", "codex", "codex", info)
+		if err != nil || string(got) != body {
+			t.Errorf("updates=%t: got %s, err %v, want %s", updates, got, err, body)
 		}
+	}
+	if _, err := thinking.ApplyThinkingWithModelInfo([]byte(`{"reasoning":{"effort":"persistent"}}`), nil, id, "openai-response", "codex", "codex", info); err == nil {
+		t.Fatal("accepted a client-only mode as an upstream reasoning effort")
 	}
 }
 
