@@ -9,6 +9,31 @@ import (
 	_ "github.com/router-for-me/CLIProxyAPI/v8/internal/thinking/provider/codex"
 )
 
+func TestAstraPersistentEffort(t *testing.T) {
+	const id = "gpt-6.3-astra"
+	var info *registry.ModelInfo
+	for _, candidate := range registry.GetCodexTeamModels() {
+		if candidate.ID == id {
+			info = candidate
+			break
+		}
+	}
+	if info == nil {
+		t.Fatal("missing Astra 6.3 Team model")
+	}
+	const body = `{"reasoning":{"effort":"disabled","context":"all_turns"},"input":[{"role":"developer","content":"<persistent_mode>test</persistent_mode>"},{"role":"user","content":"hi"}]}`
+	for _, updates := range []bool{true, false} {
+		info.SupportConfigurationUpdate = updates
+		got, err := thinking.ApplyThinkingWithModelInfo([]byte(body), nil, id, "openai-response", "codex", "codex", info)
+		if err != nil || string(got) != body {
+			t.Errorf("updates=%t: got %s, err %v, want %s", updates, got, err, body)
+		}
+	}
+	if _, err := thinking.ApplyThinkingWithModelInfo([]byte(`{"reasoning":{"effort":"persistent"}}`), nil, id, "openai-response", "codex", "codex", info); err == nil {
+		t.Fatal("accepted a client-only mode as an upstream reasoning effort")
+	}
+}
+
 func TestApplyThinkingNativeResponsesValidatesEffort(t *testing.T) {
 	for _, model := range []string{"gpt-6-sol", "gpt-6.1-sol"} {
 		for _, format := range []string{"openai-response", "codex"} {

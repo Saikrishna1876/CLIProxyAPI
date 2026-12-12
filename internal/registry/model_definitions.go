@@ -257,7 +257,7 @@ func GetXAIModels() []*ModelInfo {
 // not depend on remote models.json updates. Built-ins replace any matching IDs
 // already present in the provided slice.
 func WithCodexBuiltins(models []*ModelInfo) []*ModelInfo {
-	return upsertModelInfos(models,
+	models = upsertModelInfos(models,
 		codexBuiltinImage15ModelInfo(),
 		codexBuiltinImageModelInfo(),
 		codexBuiltinImage25FlareModelInfo(),
@@ -267,6 +267,8 @@ func WithCodexBuiltins(models []*ModelInfo) []*ModelInfo {
 		codexBuiltinImage26SunburstModelInfo(),
 		codexBuiltinImage26ModelInfo(),
 	)
+	addAstraPersistentEffort(models)
+	return models
 }
 
 // WithXAIBuiltins injects hard-coded xAI image, video, and speech model definitions
