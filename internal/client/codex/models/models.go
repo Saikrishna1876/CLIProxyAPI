@@ -37,14 +37,15 @@ var (
 )
 
 var codexClientAllowedReasoningLevels = map[string]struct{}{
-	"none":    {},
-	"minimal": {},
-	"low":     {},
-	"medium":  {},
-	"high":    {},
-	"xhigh":   {},
-	"max":     {},
-	"ultra":   {},
+	"none":       {},
+	"minimal":    {},
+	"low":        {},
+	"medium":     {},
+	"high":       {},
+	"xhigh":      {},
+	"max":        {},
+	"ultra":      {},
+	"persistent": {},
 }
 
 var codexClientLegacyAllowedReasoningLevels = map[string]struct{}{
@@ -919,7 +920,7 @@ func normalizeCodexClientReasoningLevel(rawLevel string, clientVersion string) s
 }
 
 // supportsExtendedReasoningLevels reports whether the given clientVersion supports
-// extended reasoning effort levels ("max" and "ultra"), which require Codex CLI >= 0.144.0.
+// extended reasoning effort levels outside the legacy set.
 // If the version is empty or unparseable, it returns true to preserve modern features.
 func supportsExtendedReasoningLevels(clientVersion string) bool {
 	clientVersion = strings.TrimSpace(clientVersion)
@@ -1001,6 +1002,8 @@ func codexClientReasoningDescription(level string) string {
 		return "Extra high reasoning depth for complex problems"
 	case "max":
 		return "Maximum available reasoning depth for complex problems"
+	case "persistent":
+		return "Keep working on long-running tasks"
 	default:
 		return level
 	}

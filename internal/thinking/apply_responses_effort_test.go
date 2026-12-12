@@ -9,6 +9,29 @@ import (
 	_ "github.com/router-for-me/CLIProxyAPI/v8/internal/thinking/provider/codex"
 )
 
+func TestAstraPersistentEffort(t *testing.T) {
+	const id = "gpt-6.3-astra"
+	var info *registry.ModelInfo
+	for _, candidate := range registry.GetCodexTeamModels() {
+		if candidate.ID == id {
+			info = candidate
+			break
+		}
+	}
+	if info == nil {
+		t.Fatal("missing Astra 6.3 Team model")
+	}
+	for _, tc := range []struct{ model, body, want string }{
+		{id, `{"reasoning":{"effort":"persistent"}}`, `{"reasoning":{"effort":"persistent"}}`},
+		{id + "(persistent)", `{"reasoning":{"effort":"low"}}`, `{"reasoning":{"effort":"persistent"}}`},
+	} {
+		got, err := thinking.ApplyThinkingWithModelInfo([]byte(tc.body), nil, tc.model, "openai-response", "codex", "codex", info)
+		if err != nil || string(got) != tc.want {
+			t.Errorf("%s: got %s, err %v, want %s", tc.model, got, err, tc.want)
+		}
+	}
+}
+
 func TestApplyThinkingNativeResponsesValidatesEffort(t *testing.T) {
 	for _, model := range []string{"gpt-6-sol", "gpt-6.1-sol"} {
 		for _, format := range []string{"openai-response", "codex"} {

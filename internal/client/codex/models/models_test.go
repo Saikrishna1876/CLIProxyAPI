@@ -312,6 +312,36 @@ func TestCodexClientModelsResponse_ClaudeSearchToolNeedsCapability(t *testing.T)
 	})
 }
 
+func TestAstraPersistentPicker(t *testing.T) {
+	for _, tc := range []struct {
+		model, version string
+		want           int
+	}{
+		{"gpt-6.3-astra", "0.177.1", 1},
+		{"gpt-6.3-astra", "0.137.0", 0},
+		{"gpt-6.2-astra", "0.177.1", 0},
+	} {
+		resp := BuildResponseForClient([]map[string]any{{"id": tc.model}}, nil, false, tc.version)
+		models := resp["models"].([]map[string]any)
+		if len(models) != 1 {
+			t.Fatalf("expected one model for %s, got %d", tc.model, len(models))
+		}
+		count := 0
+		for _, raw := range models[0]["supported_reasoning_levels"].([]any) {
+			level := raw.(map[string]any)
+			if level["effort"] == "persistent" {
+				count++
+				if level["description"] != "Keep working on long-running tasks" {
+					t.Errorf("unexpected persistent description: %v", level["description"])
+				}
+			}
+		}
+		if count != tc.want {
+			t.Errorf("%s on %s: got %d persistent entries, want %d", tc.model, tc.version, count, tc.want)
+		}
+	}
+}
+
 func TestCodexClientModelsResponse_PreservesUltraReasoningEffort(t *testing.T) {
 	resp := BuildResponse([]map[string]any{{"id": "gpt-5.6-sol"}}, nil, false)
 	models, ok := resp["models"].([]map[string]any)
